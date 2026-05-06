@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PayPal AI Governance Portal</title>
+  <script src="config.js"></script>
+  <style>
+    :root {
+      --pp-blue:       #003087;
+      --pp-blue-mid:   #0070ba;
+      --pp-blue-light: #009cde;
+      --pp-gold:       #ffc439;
+      --pp-gold-dark:  #f0a500;
+      --bg:            #f5f7fa;
+      --surface:       #ffffff;
+      --border:        #dce1e9;
+      --text:          #1a1a2e;
+      --text-muted:    #5e6a7a;
+      --success:       #00a86b;
+      --warning:       #e07b00;
+      --danger:        #c0392b;
+      --radius:        10px;
+      --shadow:        0 2px 12px rgba(0,0,0,0.08);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--pp-blue);
+      padding: 0 32px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .pp-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+
+    .pp-logo-mark {
+      width: 36px;
+      height: 36px;
+      background: var(--pp-gold);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 16px;
+      color: var(--pp-blue);
+      letter-spacing: -1px;
+      flex-shrink: 0;
+    }
+
+    .pp-logo-text {
+      color: #fff;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .header-divider {
+      width: 1px;
+      height: 28px;
+      background: rgba(255,255,255,0.25);
+    }
+
+    .header-title {
+      color: rgba(255,255,255,0.85);
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .header-spacer { flex: 1; }
+
+    .btn-primary {
+      background: var(--pp-gold);
+      color: var(--pp-blue);
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s, transform 0.1s;
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover { background: var(--pp-gold-dark); }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-primary svg { width: 16px; height: 16px; }
+
+    /* ── Main layout ── */
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 32px 24px;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .page-header h2 {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--pp-blue);
+    }
+
+    .page-header p {
+      color: var(--text-muted);
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    #use-case-count {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* ── Table ── */
+    .table-wrap {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    thead {
+      background: var(--pp-blue);
+      color: #fff;
+    }
+
+    thead th {
+      padding: 12px 20px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background 0.12s;
+    }
+
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: #f0f5ff; }
+
+    tbody tr.new-row {
+      animation: highlight 2s ease-out forwards;
+    }
+
+    @keyframes highlight {
+      0%   { background: #fff3cd; }
+      30%  { background: #fff3cd; }
+      100% { background: transparent; }
+    }
+
+    tbody td {
+      padding: 14px 20px;
+      vertical-align: middle;
+    }
+
+    .uc-name {
+      font-weight: 600;
+      color: var(--pp-blue);
+    }
+
+    .uc-id {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      font-family: monospace;
+    }
+
+    .uc-desc {
+      color: var(--text-muted);
+      font-size: 13px;
+      max-width: 340px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ── Badges ── */
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .badge-active    { background: #d4edda; color: var(--success); }
+    .badge-draft     { background: #e2e8f0; color: #4a5568; }
+    .badge-review    { background: #fff3cd; color: var(--warning); }
+    .badge-archived  { background: #f8d7da; color: var(--danger); }
+    .badge-new       { background: #cce5ff; color: #004085; }
+
+    .badge-risk-high   { background: #f8d7da; color: var(--danger); }
+    .badge-risk-medium { background: #fff3cd; color: var(--warning); }
+    .badge-risk-low    { background: #d4edda; color: var(--success); }
+
+    /* ── State messages ── */
+    .state-row td {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--text-muted);
+    }
+
+    .spinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid var(--border);
+      border-top-color: var(--pp-blue-mid);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin: 0 auto 12px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .error-icon { font-size: 28px; margin-bottom: 8px; }
+
+    /* ── Toast ── */
+    #toast {
+      position: fixed;
+      bottom: 32px;
+      right: 32px;
+      background: var(--pp-blue);
+      color: #fff;
+      padding: 14px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+      transform: translateY(80px);
+      opacity: 0;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+      z-index: 9999;
+      max-width: 320px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    #toast .toast-icon { font-size: 18px; }
+
+    /* ── Modal ── */
+    #modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 16, 48, 0.55);
+      backdrop-filter: blur(3px);
+      z-index: 500;
+      display: flex;
+      align-items: flex-start;
+      justify-content: flex-end;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    #modal-overlay.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    #modal-panel {
+      background: var(--surface);
+      width: min(680px, 95vw);
+      height: 100vh;
+      overflow-y: auto;
+      box-shadow: -4px 0 32px rgba(0,0,0,0.2);
+      transform: translateX(100%);
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      flex-direction: column;
+    }
+
+    #modal-overlay.open #modal-panel {
+      transform: translateX(0);
+    }
+
+    .modal-header {
+      background: var(--pp-blue);
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .modal-header h3 {
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .modal-header p {
+      color: rgba(255,255,255,0.7);
+      font-size: 12px;
+      margin-top: 2px;
+    }
+
+    .btn-close {
+      background: rgba(255,255,255,0.15);
+      border: none;
+      color: #fff;
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s;
+      flex-shrink: 0;
+    }
+
+    .btn-close:hover { background: rgba(255,255,255,0.25); }
+
+    #wc-container {
+      flex: 1;
+      padding: 0;
+      min-height: 0;
+    }
+
+    credo-ai-use-case-create-form,
+    credo-ai-use-case-edit-form {
+      display: block;
+      height: 100%;
+      min-height: calc(100vh - 90px);
+    }
+
+    tbody tr { cursor: pointer; }
+
+    /* ── Refresh button ── */
+    .btn-icon {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+
+    .btn-icon:hover {
+      border-color: var(--pp-blue-mid);
+      color: var(--pp-blue-mid);
+      background: #f0f5ff;
+    }
+
+    .btn-icon.spinning svg {
+      animation: spin 0.7s linear infinite;
+    }
+
+    .controls { display: flex; align-items: center; gap: 10px; }
+
+    #edit-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 16, 48, 0.55);
+      backdrop-filter: blur(3px);
+      z-index: 500;
+      display: flex;
+      align-items: flex-start;
+      justify-content: flex-end;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    #edit-modal-overlay.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    #edit-modal-panel {
+      background: var(--surface);
+      width: min(680px, 95vw);
+      height: 100vh;
+      overflow-y: auto;
+      box-shadow: -4px 0 32px rgba(0,0,0,0.2);
+      transform: translateX(100%);
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      flex-direction: column;
+    }
+
+    #edit-modal-overlay.open #edit-modal-panel {
+      transform: translateX(0);
+    }
+
+    #edit-wc-container {
+      flex: 1;
+      padding: 0;
+      min-height: 0;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Header ── -->
+<header>
+  <a class="pp-logo" href="#">
+    <div class="pp-logo-mark">PP</div>
+    <span class="pp-logo-text">PayPal</span>
+  </a>
+  <div class="header-divider"></div>
+  <span class="header-title">AI Governance Portal</span>
+  <div class="header-spacer"></div>
+  <button class="btn-primary" id="open-modal-btn">
+    <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1a1 1 0 011 1v5h5a1 1 0 010 2H9v5a1 1 0 01-2 0V9H2a1 1 0 010-2h5V2a1 1 0 011-1z"/></svg>
+    Register AI Use Case
+  </button>
+</header>
+
+<!-- ── Main ── -->
+<main>
+  <div class="page-header">
+    <div>
+      <h2>AI Use Case Registry</h2>
+      <p>All AI systems registered with Credo AI for governance and compliance tracking.</p>
+    </div>
+    <div class="controls">
+      <span id="use-case-count"></span>
+      <button class="btn-icon" id="refresh-btn" title="Refresh list">
+        <svg viewBox="0 0 16 16" fill="currentColor" width="14" height="14">
+          <path d="M13.65 2.35A8 8 0 102 8h2a6 6 0 115.65-3.85L8 6h6V0l-2.35 2.35z"/>
+        </svg>
+        Refresh
+      </button>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Use Case</th>
+          <th>Description</th>
+          <th>Stage</th>
+        </tr>
+      </thead>
+      <tbody id="uc-table-body">
+        <tr class="state-row">
+          <td colspan="3">
+            <div class="spinner"></div>
+            <div>Loading use cases…</div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+
+<!-- ── Toast ── -->
+<div id="toast">
+  <span class="toast-icon">✅</span>
+  <span id="toast-msg">Use case created!</span>
+</div>
+
+<!-- ── Create modal ── -->
+<div id="modal-overlay">
+  <div id="modal-panel">
+    <div class="modal-header">
+      <div>
+        <h3>Register AI Use Case</h3>
+        <p>Submit a new AI system for governance review</p>
+      </div>
+      <button class="btn-close" id="close-modal-btn">✕</button>
+    </div>
+    <div id="wc-container"></div>
+  </div>
+</div>
+
+<!-- ── Edit modal ── -->
+<div id="edit-modal-overlay">
+  <div id="edit-modal-panel">
+    <div class="modal-header">
+      <div>
+        <h3>Edit AI Use Case</h3>
+        <p id="edit-modal-subtitle">Update use case details</p>
+      </div>
+      <button class="btn-close" id="close-edit-modal-btn">✕</button>
+    </div>
+    <div id="edit-wc-container"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const cfg = window.portalConfig;
+  const { apiUrl, integrationServiceApiUrl, webcomponentsUrl, tenant, apiKey, user } = cfg;
+
+  let jwtToken = null;
+
+  async function exchangeToken() {
+    const res = await fetch(`${integrationServiceApiUrl}/api/v1/integration/auth/token`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-API-Key': apiKey,
+        'X-Tenant': tenant,
+      },
+    });
+    if (!res.ok) throw new Error(`Token exchange failed: ${res.status}`);
+    const data = await res.json();
+    jwtToken = data.access_token;
+  }
+
+  const tokenPromise = exchangeToken().catch((err) =>
+    console.error('[Portal] Token exchange failed:', err)
+  );
+
+  // ── Load web component bundle ────────────────────────────────────────────
+  let wcScriptReady = false;
+  let editWcScriptReady = false;
+
+  function loadWcScript() {
+    return new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = `${webcomponentsUrl}/use-case-create-form.js`;
+      s.onload = () => { wcScriptReady = true; resolve(); };
+      s.onerror = reject;
+      document.head.appendChild(s);
+    });
+  }
+
+  function loadEditWcScript() {
+    return new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = `${webcomponentsUrl}/use-case-edit-form.js`;
+      s.onload = () => { editWcScriptReady = true; resolve(); };
+      s.onerror = reject;
+      document.head.appendChild(s);
+    });
+  }
+
+  // Kick off load immediately; retry once on failure (server may still be building)
+  loadWcScript().catch(() => {
+    console.warn('[Portal] WC script failed, retrying in 3s…');
+    setTimeout(() => {
+      loadWcScript().catch(() =>
+        console.error('[Portal] WC script failed after retry. Is localhost:4700 running?')
+      );
+    }, 3000);
+  });
+
+  loadEditWcScript().catch(() => {
+    console.warn('[Portal] Edit WC script failed, retrying in 3s…');
+    setTimeout(() => {
+      loadEditWcScript().catch(() =>
+        console.error('[Portal] Edit WC script failed after retry. Is localhost:4700 running?')
+      );
+    }, 3000);
+  });
+
+  // ── Fetch all use cases (full pagination) ────────────────────────────────
+  async function fetchAllUseCasesWithTotal() {
+    const results = [];
+    let cursor = null;
+    let hasMore = true;
+    let totalCount = 0;
+
+    while (hasMore) {
+      const url = new URL(`${integrationServiceApiUrl}/api/v1/integration/use_cases`);
+      if (cursor) url.searchParams.set('page_after', cursor);
+
+      const res = await fetch(url.toString(), {
+        headers: {
+          'Content-Type': 'application/json',
+          'X-API-Key': apiKey,
+          'X-Tenant': tenant,
+        },
+      });
+
+      if (!res.ok) throw new Error(`Use case fetch failed: ${res.status}`);
+
+      const body = await res.json();
+      // Response shape: { items: [...], pagination: { next_cursor, has_more, total_count } }
+      const page = body.items ?? body.data ?? (Array.isArray(body) ? body : []);
+      results.push(...page);
+
+      if (body.pagination?.total_count != null) totalCount = body.pagination.total_count;
+
+      hasMore = body.pagination?.has_more ?? body.has_more ?? false;
+      cursor = body.pagination?.next_cursor ?? body.page_after ?? null;
+      if (!hasMore || !cursor) break;
+    }
+
+    return { items: results, total: totalCount || results.length };
+  }
+
+  // ── Render table ─────────────────────────────────────────────────────────
+  let latestNewId = null;
+
+  function stageBadge(stage) {
+    if (!stage) return '';
+    const map = {
+      deploy: 'active', monitor: 'active',
+      assessment: 'review', approval: 'review',
+      draft: 'draft',
+    };
+    const key = stage.toLowerCase();
+    const cls = map[key] ?? 'draft';
+    return `<span class="badge badge-${cls}">${stage}</span>`;
+  }
+
+  function renderTable(useCases) {
+    const tbody = document.getElementById('uc-table-body');
+
+    if (useCases.length === 0) {
+      tbody.innerHTML = `
+        <tr class="state-row">
+          <td colspan="3">
+            <div class="error-icon">📋</div>
+            <div>No use cases yet. Register your first one!</div>
+          </td>
+        </tr>`;
+      return;
+    }
+
+    tbody.innerHTML = useCases.map((uc) => {
+      const isNew = uc.id === latestNewId;
+      const name = uc.name ?? '—';
+      const id = uc.id ?? '';
+      const desc = uc.description ?? '';
+      const stage = uc.workflow_stage_step ?? uc.workflow_stage ?? '';
+
+      return `
+        <tr data-id="${escHtml(id)}" data-name="${escHtml(name)}" ${isNew ? 'class="new-row"' : ''}>
+          <td>
+            <div class="uc-name">${escHtml(name)}</div>
+            <div class="uc-id">${escHtml(id)}</div>
+          </td>
+          <td><div class="uc-desc">${escHtml(desc)}</div></td>
+          <td>${stageBadge(stage)}</td>
+        </tr>`;
+    }).join('');
+  }
+
+  function escHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  // ── Load use cases ───────────────────────────────────────────────────────
+  let isLoading = false;
+
+  async function loadUseCases({ silent = false } = {}) {
+    if (isLoading) return;
+    isLoading = true;
+    const refreshBtn = document.getElementById('refresh-btn');
+    refreshBtn.classList.add('spinning');
+
+    if (!silent) {
+      document.getElementById('uc-table-body').innerHTML = `
+        <tr class="state-row">
+          <td colspan="3">
+            <div class="spinner"></div>
+            <div>Loading use cases…</div>
+          </td>
+        </tr>`;
+      document.getElementById('use-case-count').textContent = '';
+    }
+
+    try {
+      const { items, total } = await fetchAllUseCasesWithTotal();
+      document.getElementById('use-case-count').textContent =
+        `${total} use case${total !== 1 ? 's' : ''} total`;
+      renderTable(items);
+    } catch (err) {
+      console.error('[Portal] Load error:', err);
+      document.getElementById('uc-table-body').innerHTML = `
+        <tr class="state-row">
+          <td colspan="3">
+            <div class="error-icon">⚠️</div>
+            <div style="color:#c0392b;margin-bottom:6px"><strong>Failed to load use cases</strong></div>
+            <div style="font-size:12px">${escHtml(err.message)}</div>
+            <div style="font-size:12px;margin-top:4px">Check CORS and that Integration Service is running on port 8000.</div>
+          </td>
+        </tr>`;
+    } finally {
+      isLoading = false;
+      refreshBtn.classList.remove('spinning');
+    }
+  }
+
+  // ── Modal ────────────────────────────────────────────────────────────────
+  const overlay = document.getElementById('modal-overlay');
+  const wcContainer = document.getElementById('wc-container');
+  let wcEl = null;
+
+  function buildWebComponent() {
+    if (wcEl) return; // already built
+
+    wcEl = document.createElement('credo-ai-use-case-create-form');
+    wcEl.setAttribute('api-url', apiUrl);
+    wcEl.setAttribute('integration-service-api-url', integrationServiceApiUrl);
+    wcEl.setAttribute('tenant', tenant);
+    if (jwtToken) {
+      wcEl.setAttribute('jwt-token', jwtToken);
+    } else {
+      wcEl.setAttribute('api-key', apiKey);
+    }
+    wcEl.setAttribute('user', user);
+    wcEl.setAttribute('allow-submit', 'true');
+    wcContainer.appendChild(wcEl);
+
+    wcEl.addEventListener('use_case_created', async (event) => {
+      const newId = event.detail?.useCaseId ?? null;
+      console.log('[Portal] use_case_created:', event.detail);
+      latestNewId = newId;
+      closeModal();
+      showToast(`✅ Use case created! Refreshing registry…`);
+      await loadUseCases({ silent: true });
+      setTimeout(() => { latestNewId = null; }, 3000);
+    });
+
+    wcEl.addEventListener('form_state_changed', (event) => {
+      console.log('[Portal] form_state_changed:', event.detail);
+    });
+  }
+
+  async function openModal() {
+    await tokenPromise;
+    if (!wcScriptReady) {
+      showToast('⏳ Loading form bundle… try again in a moment');
+      await new Promise((resolve, reject) => {
+        const deadline = Date.now() + 10000;
+        const poll = () => {
+          if (wcScriptReady) return resolve();
+          if (Date.now() > deadline) return reject();
+          setTimeout(poll, 300);
+        };
+        poll();
+      }).catch(() => {
+        showToast('❌ Could not load form — is localhost:4700 running?');
+        return;
+      });
+      if (!wcScriptReady) return;
+    }
+    buildWebComponent();
+    overlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal() {
+    overlay.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  document.getElementById('open-modal-btn').addEventListener('click', openModal);
+  document.getElementById('close-modal-btn').addEventListener('click', closeModal);
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) closeModal(); });
+
+  // ── Edit modal ───────────────────────────────────────────────────────────
+  const editOverlay = document.getElementById('edit-modal-overlay');
+  const editWcContainer = document.getElementById('edit-wc-container');
+
+  function buildEditWebComponent(useCaseId, useCaseName) {
+    editWcContainer.innerHTML = '';
+
+    const el = document.createElement('credo-ai-use-case-edit-form');
+    el.setAttribute('api-url', apiUrl);
+    el.setAttribute('integration-service-api-url', integrationServiceApiUrl);
+    el.setAttribute('tenant', tenant);
+    el.setAttribute('user', user);
+    el.setAttribute('use-case-id', useCaseId);
+    el.setAttribute('allow-submit', 'true');
+    if (jwtToken) {
+      el.setAttribute('jwt-token', jwtToken);
+    } else {
+      el.setAttribute('api-key', apiKey);
+    }
+    editWcContainer.appendChild(el);
+
+    el.addEventListener('use_case_updated', async (event) => {
+      console.log('[Portal] use_case_updated:', event.detail);
+      closeEditModal();
+      showToast(`✅ Use case updated! Refreshing registry…`);
+      await loadUseCases({ silent: true });
+    });
+
+    el.addEventListener('form_state_changed', (event) => {
+      console.log('[Portal] edit form_state_changed:', event.detail);
+    });
+  }
+
+  async function openEditModal(useCaseId, useCaseName) {
+    await tokenPromise;
+    if (!editWcScriptReady) {
+      showToast('⏳ Loading edit form bundle… try again in a moment');
+      await new Promise((resolve, reject) => {
+        const deadline = Date.now() + 10000;
+        const poll = () => {
+          if (editWcScriptReady) return resolve();
+          if (Date.now() > deadline) return reject();
+          setTimeout(poll, 300);
+        };
+        poll();
+      }).catch(() => {
+        showToast('❌ Could not load edit form — is localhost:4700 running?');
+        return;
+      });
+      if (!editWcScriptReady) return;
+    }
+    document.getElementById('edit-modal-subtitle').textContent = useCaseName || useCaseId;
+    buildEditWebComponent(useCaseId, useCaseName);
+    editOverlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeEditModal() {
+    editOverlay.classList.remove('open');
+    document.body.style.overflow = '';
+    editWcContainer.innerHTML = '';
+  }
+
+  document.getElementById('close-edit-modal-btn').addEventListener('click', closeEditModal);
+  editOverlay.addEventListener('click', (e) => { if (e.target === editOverlay) closeEditModal(); });
+
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeModal(); closeEditModal(); } });
+
+  document.getElementById('uc-table-body').addEventListener('click', (e) => {
+    const row = e.target.closest('tr[data-id]');
+    if (!row) return;
+    openEditModal(row.dataset.id, row.dataset.name);
+  });
+
+  // ── Refresh button ───────────────────────────────────────────────────────
+  document.getElementById('refresh-btn').addEventListener('click', () => loadUseCases());
+
+  // ── Toast ────────────────────────────────────────────────────────────────
+  let toastTimer = null;
+
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    document.getElementById('toast-msg').textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 4000);
+  }
+
+  // ── Init ─────────────────────────────────────────────────────────────────
+  loadUseCases();
+})();
+</script>
+
+</body>
+</html>
